@@ -70,6 +70,7 @@ internal static class DiskSpaceServer
 
             app.MapGet("/", context => ServeEmbedded(context, "wwwroot.index.html", "text/html; charset=utf-8"));
             app.MapGet("/preview", context => ServeEmbedded(context, "wwwroot.preview.html", "text/html; charset=utf-8"));
+            app.MapGet("/favicon.ico", context => ServeEmbedded(context, "app.ico", "image/x-icon"));
             app.MapGet("/viewer.js", context => ServeEmbedded(context, "wwwroot.viewer.js", "text/javascript; charset=utf-8"));
             app.MapGet("/api/ping", () => new { app = AppName, pid = Environment.ProcessId, scans = Sessions.Count });
             app.MapGet("/api/status", (HttpRequest http) => Get(http)?.Status.Snapshot() ?? new ScanStatus().Snapshot());
