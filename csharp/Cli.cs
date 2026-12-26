@@ -166,7 +166,7 @@ internal static class Cli
         startInfo.WorkingDirectory = AppContext.BaseDirectory;
         // Under 'dotnet run' / 'dotnet DiskSpaceMap.dll' the process is dotnet itself and the dll is an argument.
         if (string.Equals(Path.GetFileNameWithoutExtension(exe), "dotnet", StringComparison.OrdinalIgnoreCase))
-            startInfo.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
+            startInfo.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, Assembly.GetEntryAssembly()!.GetName().Name + ".dll"));
         startInfo.ArgumentList.Add("--serve");
 
         using Process? server = Process.Start(startInfo);
