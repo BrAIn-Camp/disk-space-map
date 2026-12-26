@@ -128,6 +128,84 @@ td.r, th.r { text-align: right; white-space: nowrap; }
 .copy { font: inherit; font-size: 12px; color: var(--ink-2); background: none; border: 1px solid var(--axis); border-radius: 5px; padding: 1px 6px; cursor: pointer; }
 .copy:hover { background: var(--grid); }
 
+.duplicates { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--axis); }
+.dupe-controls, .dupe-pager, .location-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.dupe-controls { margin: 14px 0; gap: 12px; }
+.dupe-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.dupe-controls input, .dupe-controls select {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 4px; padding: 5px 8px; min-height: 32px; max-width: 100%;
+}
+.dupe-controls input { width: 240px; }
+.dupe-table { table-layout: fixed; }
+.dupe-table th:nth-child(1) { width: 150px; }
+.dupe-table th:nth-child(2) { width: 110px; }
+.dupe-table th:nth-child(3) { width: 65px; }
+.dupe-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dupe-location { min-width: 0; overflow-wrap: anywhere; }
+.dupe-location .copy { margin-top: 5px; }
+.location-pager { margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.dupe-pager { justify-content: flex-end; margin-top: 12px; min-height: 32px; }
+.dupe-pager .btn, .location-pager .btn { width: 32px; height: 30px; padding: 0; }
+.dupe-label { display: none; }
+.dupe-meta { margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+.duplicates h3 { font-size: 14px; margin: 22px 0 4px; font-weight: 650; }
+.cluster-head { font-weight: 600; margin-bottom: 6px; }
+.places { display: flex; flex-direction: column; gap: 8px; }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 10px; align-items: center; overflow-wrap: anywhere; }
+.place .sz { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.place .track, .share { grid-column: 1 / -1; height: 4px; background: var(--grid); border-radius: 2px; overflow: hidden; }
+.place .fill, .share .fill { height: 100%; background: var(--seq); min-width: 2px; }
+.share { margin-top: 6px; }
+.more { margin-top: 8px; font-size: 12px; }
+.cluster-files { margin-top: 10px; }
+.cluster-files summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
+.cluster-files .dupe-table { margin-top: 8px; }
+
+.savings { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--axis); display: flex; flex-direction: column; gap: 16px; }
+.savings h3 { font-size: 14px; margin: 0 0 4px; font-weight: 650; }
+.savings .hint { margin: 0 0 10px; }
+.opps { display: flex; flex-direction: column; gap: 4px; }
+.opp {
+  display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 2px 12px; align-items: center; text-align: left;
+  font: inherit; color: inherit; background: none; border: 0; padding: 6px; border-radius: 6px; cursor: pointer;
+}
+.opp:hover, .opp:focus-visible { background: var(--grid); }
+.opp .nm { font-weight: 600; }
+.opp .d { color: var(--ink-2); font-size: 12px; grid-column: 1; }
+.opp .v { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; grid-row: 1 / 3; grid-column: 2; }
+.opp .v small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.opp .share { grid-column: 1 / -1; }
+.cat { padding: 10px 0; border-bottom: 1px solid var(--grid); }
+.cat:last-child { border-bottom: 0; }
+.cat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cat-head .v { margin-left: auto; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cat p { margin: 4px 0 0; color: var(--ink-2); font-size: 12px; }
+.badge { font-size: 11px; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--axis); color: var(--ink-2); white-space: nowrap; }
+.badge.regenerable { border-color: var(--good); color: var(--good); }
+.badge.windows { border-color: var(--seq); color: var(--seq); }
+.badge.system { border-color: var(--critical); color: var(--critical); }
+.items td { font-size: 12px; }
+.items td:first-child { min-width: 200px; }
+.items .actions { white-space: nowrap; text-align: right; }
+.items .actions .copy + .copy { margin-left: 4px; }
+.scroll-x { overflow-x: auto; }
+.heat { min-width: 640px; }
+.heat th, .heat td { text-align: right; }
+.heat th:first-child, .heat td:first-child { text-align: left; }
+.heat td { padding: 2px; border: 0; }
+.heat td:first-child { padding: 6px 8px; white-space: nowrap; }
+.heat button {
+  width: 100%; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink); border: 0;
+  border-radius: 4px; padding: 6px; cursor: pointer; text-align: right;
+}
+.heat button.dark { color: #fff; }
+.heat button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -2px; }
+.heat button:disabled { cursor: default; color: var(--muted); }
+.heat tfoot td { font-weight: 650; padding: 6px; }
+.cell-files { margin-top: 12px; }
+[hidden] { display: none !important; }
+
 .types { display: flex; flex-direction: column; gap: 8px; }
 .type { display: grid; grid-template-columns: 110px minmax(0, 1fr) 84px; gap: 10px; align-items: center; }
 .type .ext { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -161,6 +239,16 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   .stats { gap: 18px; }
   .stat .v { font-size: 22px; }
   .type { grid-template-columns: 76px minmax(0, 1fr) 72px; }
+  .dupe-paths { grid-template-columns: minmax(0, 1fr); }
+  .dupe-controls, .dupe-controls label { align-items: stretch; }
+  .dupe-controls label { flex: 1 1 100%; }
+  .dupe-controls input, .dupe-controls select { flex: 1; min-width: 0; }
+  .dupe-table thead { display: none; }
+  .dupe-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--axis); }
+  .dupe-table td { border: 0; white-space: normal; }
+  .dupe-table td:last-child { grid-column: 1 / -1; }
+  .dupe-label { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .dupe-pager { justify-content: flex-start; }
 }
 </style>
 </head>
@@ -217,6 +305,107 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
       </div>
     </div>
 
+    <section class="savings" id="savings" aria-labelledby="save-title" hidden>
+      <div>
+        <h2 id="save-title">Ways to save space</h2>
+        <p class="sub">Read-only suggestions. Nothing here deletes, moves or compresses anything; review each item before acting.</p>
+      </div>
+      <div class="card">
+        <h3>Opportunities</h3>
+        <p class="hint">These can overlap (for example an old installer that is also a duplicate), so do not add them up. Click one to jump to its details.</p>
+        <div class="opps" id="opps"></div>
+      </div>
+      <div class="card" id="cleanup-card">
+        <h3>Cleanup candidates</h3>
+        <p class="hint">Found by well-known locations and file types. Folders inside another match are counted once.</p>
+        <div id="cleanup"></div>
+      </div>
+      <div class="card" id="age-card">
+        <h3>Last modified, by kind of file</h3>
+        <p class="hint">Darker cells hold more data. Large, old cells are good candidates to move to an external drive or cloud archive. Click a cell to list its largest files.</p>
+        <div class="scroll-x"><table class="heat" id="heat"></table></div>
+        <div class="cell-files" id="cell-files"></div>
+      </div>
+      <div class="card" id="archives-card">
+        <h3>Archives next to their extracted folder</h3>
+        <p class="hint">An archive with a sibling folder of the same name. Usually only one of the two is still needed.</p>
+        <div id="archives"></div>
+      </div>
+      <div class="card" id="versions-card">
+        <h3>Several versions side by side</h3>
+        <p class="hint">Folders or files of 25 MB or more whose names differ only by version number, such as SDKs, editors or installers. Other apps may still need older versions.</p>
+        <div id="versions"></div>
+      </div>
+      <div class="card" id="compression-card">
+        <h3>Compression</h3>
+        <div id="compression"></div>
+      </div>
+    </section>
+
+    <section class="duplicates" aria-labelledby="dupe-title">
+      <h2 id="dupe-title">Identical files</h2>
+      <p class="dupe-meta" id="dupe-meta"></p>
+      <div id="cluster-view" hidden>
+        <h3>Copies grouped by location</h3>
+        <p class="sub" id="cluster-summary" aria-live="polite"></p>
+        <div class="dupe-controls">
+          <label>Group by <select id="cluster-mode">
+            <option value="mirror">Mirrored folders</option>
+            <option value="cluster">Linked folder clusters</option>
+            <option value="depth">Top folders at depth</option>
+            <option value="folder">Exact containing folders</option>
+            <option value="type">File type</option>
+          </select></label>
+          <label id="cluster-depth-label" hidden>Depth <select id="cluster-depth">
+            <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select></label>
+          <label>Paths <input type="search" id="cluster-search" placeholder="Filter paths" autocomplete="off"></label>
+          <label>Sort <select id="cluster-sort">
+            <option value="extra">Extra space: largest first</option>
+            <option value="total">Total in copies: largest first</option>
+            <option value="files">Files: most first</option>
+            <option value="locations">Locations: most first</option>
+          </select></label>
+          <label>Groups per page <select id="cluster-limit">
+            <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+          </select></label>
+        </div>
+        <p class="hint" id="cluster-help"></p>
+        <table class="dupe-table">
+          <thead><tr><th>Potential extra space</th><th>Total in copies</th><th>Files</th><th>Locations</th></tr></thead>
+          <tbody id="cluster-rows"></tbody>
+        </table>
+        <div class="dupe-pager">
+          <span class="muted num" id="cluster-page" aria-live="polite"></span>
+          <button class="btn" id="cluster-prev" title="Previous page" aria-label="Previous location group page">&larr;</button>
+          <button class="btn" id="cluster-next" title="Next page" aria-label="Next location group page">&rarr;</button>
+        </div>
+        <h3>Individual identical sets</h3>
+      </div>
+      <p class="sub" id="dupe-summary" aria-live="polite"></p>
+      <div class="dupe-controls" id="dupe-controls" hidden>
+        <label>Paths <input type="search" id="dupe-search" placeholder="Filter paths" autocomplete="off"></label>
+        <label>Sort <select id="dupe-sort">
+          <option value="wasted">Extra space: largest first</option>
+          <option value="size">File size: largest first</option>
+          <option value="copies">Copies: most first</option>
+        </select></label>
+        <label>Groups per page <select id="dupe-limit">
+          <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+        </select></label>
+      </div>
+      <table class="dupe-table" id="dupe-table" hidden>
+        <thead><tr><th>Potential extra space</th><th>Size per file</th><th>Copies</th><th>Locations</th></tr></thead>
+        <tbody id="dupe-rows"></tbody>
+      </table>
+      <div class="dupe-pager" id="dupe-pager" hidden>
+        <span class="muted num" id="dupe-page" aria-live="polite"></span>
+        <button class="btn" id="dupe-prev" title="Previous page" aria-label="Previous duplicate page">&larr;</button>
+        <button class="btn" id="dupe-next" title="Next page" aria-label="Next duplicate page">&rarr;</button>
+      </div>
+    </section>
+
     <div class="card notes">
       <h2>About these numbers</h2>
       <ul id="notes"></ul>
@@ -240,6 +429,9 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   const SLOTS = 8;
   const HEADER = 20;
   const nf = new Intl.NumberFormat();
+  const dupeState = { page: 0, limit: 10, sort: 'wasted', query: '' };
+  const clusterState = { page: 0, limit: 10, sort: 'extra', query: '', mode: 'mirror', depth: 2 };
+  const clusterCache = new Map();
 
   function fmt(b) {
     if (b >= 1024 ** 4) return (b / 1024 ** 4).toFixed(2) + ' TB';
@@ -261,6 +453,314 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
     return e;
   }
   function joinPath(base, name) { return base.endsWith('\\') ? base + name : base + '\\' + name; }
+
+  function copyButton(path) {
+    const button = el('button', 'copy', 'Copy path');
+    button.onclick = async () => {
+      try { await navigator.clipboard.writeText(path); button.textContent = 'Copied'; }
+      catch (error) { button.textContent = 'Copy failed'; }
+      setTimeout(() => { button.textContent = 'Copy path'; }, 1500);
+    };
+    return button;
+  }
+
+  function locationPager(paths) {
+    const container = el('div');
+    const grid = el('div', 'dupe-paths');
+    const controls = el('div', 'location-pager');
+    const label = el('span', 'num');
+    const previous = el('button', 'btn', '\u2190');
+    const next = el('button', 'btn', '\u2192');
+    previous.title = 'Previous locations';
+    next.title = 'Next locations';
+    previous.setAttribute('aria-label', previous.title);
+    next.setAttribute('aria-label', next.title);
+    label.setAttribute('aria-live', 'polite');
+    let offset = 0;
+    function update() {
+      grid.replaceChildren();
+      for (const path of paths.slice(offset, offset + 2)) {
+        const location = el('div', 'dupe-location');
+        const split = path.lastIndexOf('\\');
+        location.append(el('div', 'fname', path.slice(split + 1)),
+          el('div', 'fdir', path.slice(0, split + 1)), copyButton(path));
+        grid.append(location);
+      }
+      label.textContent = (offset + 1) + '-' + Math.min(offset + 2, paths.length) + ' of ' + paths.length + ' locations';
+      previous.disabled = offset === 0;
+      next.disabled = offset + 2 >= paths.length;
+    }
+    previous.onclick = () => { offset -= 2; update(); };
+    next.onclick = () => { offset += 2; update(); };
+    controls.append(label, previous, next);
+    container.append(grid);
+    if (paths.length > 2) container.append(controls);
+    update();
+    return container;
+  }
+
+  function duplicateRow(group) {
+    const row = el('tr');
+    for (const [value, name] of [[fmt(group.wasted), 'Extra space'], [fmt(group.size), 'Per file'], [nf.format(group.copies), 'Copies']]) {
+      const cell = el('td', 'num');
+      cell.append(el('span', 'dupe-label', name), document.createTextNode(value));
+      row.append(cell);
+    }
+    const locations = el('td');
+    locations.append(locationPager(group.paths));
+    row.append(locations);
+    return row;
+  }
+
+  function renderDuplicates() {
+    const groups = D.duplicates.groups.filter((group) => group.paths.some((path) => path.toLowerCase().includes(dupeState.query)));
+    groups.sort((left, right) => right[dupeState.sort] - left[dupeState.sort] || right.wasted - left.wasted || left.paths[0].localeCompare(right.paths[0]));
+    const pages = Math.max(1, Math.ceil(groups.length / dupeState.limit));
+    dupeState.page = Math.min(dupeState.page, pages - 1);
+    const start = dupeState.page * dupeState.limit;
+    const rows = $('#dupe-rows');
+    rows.replaceChildren();
+    for (const group of groups.slice(start, start + dupeState.limit)) rows.append(duplicateRow(group));
+    if (!groups.length) {
+      const row = el('tr');
+      const cell = el('td', 'muted', dupeState.query ? 'No matching paths.' : 'No identical files found within the scanned scope.');
+      cell.colSpan = 4;
+      row.append(cell);
+      rows.append(row);
+    }
+    const extra = groups.reduce((sum, group) => sum + group.wasted, 0);
+    $('#dupe-summary').textContent = nf.format(groups.length) + ' of ' + nf.format(D.duplicates.groups.length) +
+      ' groups | ' + fmt(extra) + ' potential extra space';
+    $('#dupe-page').textContent = 'Page ' + (dupeState.page + 1) + ' of ' + pages +
+      ' | ' + (groups.length ? start + 1 : 0) + '-' + Math.min(start + dupeState.limit, groups.length) + ' of ' + nf.format(groups.length);
+    $('#dupe-prev').disabled = dupeState.page === 0;
+    $('#dupe-next').disabled = dupeState.page + 1 >= pages;
+  }
+
+  const CLUSTER_HELP = {
+    mirror: 'Copies are matched by their shared trailing subfolders and file names, so a whole backed-up tree ' +
+      '(for example X:\\Photos and X:\\Google Drive backup\\Photos) collapses into one row.',
+    cluster: 'Mirrored folders that share any identical file are merged into one cluster, showing every place ' +
+      'a collection has spread to (for example Downloads, a backup, and a shared folder).',
+    depth: 'Each copy is rolled up to its folder at the chosen depth below the drive (depth 2 is like C:\\Users\\name).',
+    folder: 'Rows group files whose copies sit in exactly the same set of containing folders.',
+    type: 'Identical files are grouped by extension; locations show the mirrored folders holding them.',
+  };
+
+  function splitPath(path) { return path.split('\\').filter(Boolean); }
+  function folderOf(parts, length) { return length <= 1 ? parts[0] + '\\' : parts.slice(0, length).join('\\'); }
+  function extensionOf(path) {
+    const name = path.slice(path.lastIndexOf('\\') + 1);
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? name.slice(dot).toLowerCase() : '(no extension)';
+  }
+
+  // Strip the longest trailing run of names shared by every copy, leaving the folders where the trees diverge.
+  function mirrorRoots(parts) {
+    const shortest = Math.min(...parts.map((p) => p.length));
+    let common = 0;
+    while (common < shortest - 1) {
+      const name = parts[0][parts[0].length - 1 - common].toLowerCase();
+      if (parts.some((p) => p[p.length - 1 - common].toLowerCase() !== name)) break;
+      common++;
+    }
+    const strip = Math.max(common, 1);
+    return parts.map((p) => folderOf(p, p.length - strip));
+  }
+
+  function locationsFor(group, mode, depth) {
+    const parts = group.paths.map(splitPath);
+    if (mode === 'folder') return parts.map((p) => folderOf(p, p.length - 1));
+    if (mode === 'depth') return parts.map((p) => folderOf(p, Math.min(p.length - 1, depth + 1)));
+    return mirrorRoots(parts);
+  }
+
+  function buildClusters(mode, depth) {
+    const cacheKey = mode + ':' + depth;
+    if (clusterCache.has(cacheKey)) return clusterCache.get(cacheKey);
+    const entries = D.duplicates.groups.map((group) => ({ group, locations: locationsFor(group, mode, depth) }));
+    let keyOf = (entry) => [...new Set(entry.locations)].sort().join('\n');
+    if (mode === 'type') keyOf = (entry) => extensionOf(entry.group.paths[0]);
+    if (mode === 'cluster') {
+      const parent = new Map();
+      const find = (x) => {
+        while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); }
+        return x;
+      };
+      for (const { locations } of entries) for (const loc of locations) if (!parent.has(loc)) parent.set(loc, loc);
+      for (const { locations } of entries) {
+        for (const loc of locations) { const a = find(locations[0]), b = find(loc); if (a !== b) parent.set(a, b); }
+      }
+      keyOf = (entry) => find(entry.locations[0]);
+    }
+    const byKey = new Map();
+    for (const entry of entries) {
+      const key = keyOf(entry);
+      let comp = byKey.get(key);
+      if (!comp) byKey.set(key, comp = { key, groups: [], places: new Map(), files: 0, total: 0, extra: 0 });
+      const { group } = entry;
+      comp.groups.push(group);
+      comp.files += group.copies;
+      comp.total += group.size * group.copies;
+      comp.extra += group.wasted;
+      for (const loc of entry.locations) {
+        const place = comp.places.get(loc) || { path: loc, bytes: 0, files: 0 };
+        place.bytes += group.size;
+        place.files++;
+        comp.places.set(loc, place);
+      }
+    }
+    const list = [...byKey.values()];
+    for (const comp of list) {
+      comp.places = [...comp.places.values()].sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path));
+      comp.locations = comp.places.length;
+      comp.groups.sort((a, b) => b.wasted - a.wasted || b.size - a.size);
+    }
+    clusterCache.set(cacheKey, list);
+    return list;
+  }
+
+  function searchText(comp) {
+    if (comp.text == null) comp.text = comp.groups.map((group) => group.paths.join('\n')).join('\n').toLowerCase();
+    return comp.text;
+  }
+
+  function bar(fraction, cls) {
+    const track = el('div', cls);
+    const fill = el('div', 'fill');
+    fill.style.width = Math.min(100, fraction * 100) + '%';
+    track.append(fill);
+    return track;
+  }
+
+  function placeList(comp) {
+    const container = el('div', 'places');
+    let shown = 0;
+    const more = el('button', 'copy more');
+    function showMore() {
+      for (const place of comp.places.slice(shown, shown + 8)) {
+        const row = el('div', 'place');
+        row.append(el('div', 'fname', place.path), el('span', 'sz num', fmt(place.bytes) + ' \u00b7 ' + nf.format(place.files) +
+          (place.files === 1 ? ' file' : ' files')), copyButton(place.path), bar(place.bytes / comp.total, 'track'));
+        container.insertBefore(row, more);
+      }
+      shown = Math.min(comp.places.length, shown + 8);
+      more.textContent = 'Show more locations (' + nf.format(comp.places.length - shown) + ' hidden)';
+      more.hidden = shown >= comp.places.length;
+    }
+    more.onclick = showMore;
+    container.append(more);
+    showMore();
+    return container;
+  }
+
+  function memberSets(comp) {
+    const details = el('details', 'cluster-files');
+    details.append(el('summary', null, 'Show ' + nf.format(comp.groups.length) +
+      (comp.groups.length === 1 ? ' identical file set' : ' identical file sets')));
+    details.addEventListener('toggle', () => {
+      if (!details.open || details.dataset.ready) return;
+      details.dataset.ready = '1';
+      const table = el('table', 'dupe-table');
+      const head = el('thead');
+      const headRow = el('tr');
+      for (const name of ['Potential extra space', 'Size per file', 'Copies', 'Locations']) headRow.append(el('th', null, name));
+      head.append(headRow);
+      const body = el('tbody');
+      table.append(head, body);
+      const more = el('button', 'copy more');
+      let shown = 0;
+      more.onclick = () => {
+        for (const group of comp.groups.slice(shown, shown + 20)) body.append(duplicateRow(group));
+        shown = Math.min(comp.groups.length, shown + 20);
+        more.textContent = 'Show more sets (' + nf.format(comp.groups.length - shown) + ' hidden)';
+        more.hidden = shown >= comp.groups.length;
+      };
+      details.append(table, more);
+      more.onclick();
+    });
+    return details;
+  }
+
+  function clusterRow(comp, maxExtra) {
+    const row = el('tr');
+    const extra = el('td', 'num');
+    extra.append(el('span', 'dupe-label', 'Extra space'), document.createTextNode(fmt(comp.extra)), bar(comp.extra / maxExtra, 'share'));
+    const total = el('td', 'num');
+    total.append(el('span', 'dupe-label', 'Total in copies'), document.createTextNode(fmt(comp.total)));
+    const files = el('td', 'num');
+    files.append(el('span', 'dupe-label', 'Files'), document.createTextNode(nf.format(comp.files)));
+    const where = el('td');
+    const count = nf.format(comp.locations) + (comp.locations === 1 ? ' location' : ' locations');
+    const head = clusterState.mode === 'type' ? comp.key + ' files in ' + count :
+      comp.locations === 1 ? 'All copies within one location' : count;
+    where.append(el('div', 'cluster-head', head), placeList(comp), memberSets(comp));
+    row.append(extra, total, files, where);
+    return row;
+  }
+
+  function renderClusters() {
+    const all = buildClusters(clusterState.mode, clusterState.depth);
+    const comps = clusterState.query ? all.filter((comp) => searchText(comp).includes(clusterState.query)) : all.slice();
+    const sort = clusterState.sort;
+    comps.sort((a, b) => b[sort] - a[sort] || b.extra - a.extra || a.key.localeCompare(b.key));
+    const pages = Math.max(1, Math.ceil(comps.length / clusterState.limit));
+    clusterState.page = Math.min(clusterState.page, pages - 1);
+    const start = clusterState.page * clusterState.limit;
+    const maxExtra = all.reduce((max, comp) => Math.max(max, comp.extra), 1);
+    const rows = $('#cluster-rows');
+    rows.replaceChildren();
+    for (const comp of comps.slice(start, start + clusterState.limit)) rows.append(clusterRow(comp, maxExtra));
+    if (!comps.length) {
+      const row = el('tr');
+      const cell = el('td', 'muted', clusterState.query ? 'No matching paths.' : 'No identical files found within the scanned scope.');
+      cell.colSpan = 4;
+      row.append(cell);
+      rows.append(row);
+    }
+    const extra = comps.reduce((sum, comp) => sum + comp.extra, 0);
+    const total = comps.reduce((sum, comp) => sum + comp.total, 0);
+    $('#cluster-summary').textContent = nf.format(comps.length) + ' of ' + nf.format(all.length) + ' location groups | ' +
+      fmt(extra) + ' potential extra space | ' + fmt(total) + ' in all copies';
+    $('#cluster-help').textContent = CLUSTER_HELP[clusterState.mode];
+    $('#cluster-depth-label').hidden = clusterState.mode !== 'depth';
+    $('#cluster-page').textContent = 'Page ' + (clusterState.page + 1) + ' of ' + pages +
+      ' | ' + (comps.length ? start + 1 : 0) + '-' + Math.min(start + clusterState.limit, comps.length) + ' of ' + nf.format(comps.length);
+    $('#cluster-prev').disabled = clusterState.page === 0;
+    $('#cluster-next').disabled = clusterState.page + 1 >= pages;
+  }
+
+  function initClusters() {
+    $('#cluster-view').hidden = false;
+    const reset = (key, value) => { clusterState[key] = value; clusterState.page = 0; renderClusters(); };
+    $('#cluster-mode').onchange = (event) => reset('mode', event.target.value);
+    $('#cluster-depth').onchange = (event) => reset('depth', Number(event.target.value));
+    $('#cluster-search').oninput = (event) => reset('query', event.target.value.toLowerCase().trim());
+    $('#cluster-sort').onchange = (event) => reset('sort', event.target.value);
+    $('#cluster-limit').onchange = (event) => reset('limit', Number(event.target.value));
+    $('#cluster-prev').onclick = () => { clusterState.page--; renderClusters(); };
+    $('#cluster-next').onclick = () => { clusterState.page++; renderClusters(); };
+    renderClusters();
+  }
+
+  function initDuplicates() {
+    const result = D.duplicates;
+    if (!result) {
+      $('#dupe-summary').textContent = 'Duplicate scan not included in this report.';
+      return;
+    }
+    initClusters();
+    for (const id of ['#dupe-controls', '#dupe-table', '#dupe-pager']) $(id).hidden = false;
+    $('#dupe-meta').textContent = 'Minimum ' + fmt(result.min_size) + ' | ' + nf.format(result.hashed_files) +
+      ' files fully SHA-256 hashed | ' + nf.format(result.skipped_files) + ' changed/unreadable files skipped | ' +
+      nf.format(result.hardlinks_skipped) + ' hard-linked aliases skipped | ' + result.seconds + 's';
+    $('#dupe-search').oninput = (event) => { dupeState.query = event.target.value.toLowerCase().trim(); dupeState.page = 0; renderDuplicates(); };
+    $('#dupe-sort').onchange = (event) => { dupeState.sort = event.target.value; dupeState.page = 0; renderDuplicates(); };
+    $('#dupe-limit').onchange = (event) => { dupeState.limit = Number(event.target.value); dupeState.page = 0; renderDuplicates(); };
+    $('#dupe-prev').onclick = () => { dupeState.page--; renderDuplicates(); };
+    $('#dupe-next').onclick = () => { dupeState.page++; renderDuplicates(); };
+    renderDuplicates();
+  }
 
   /* ---------- headline ---------- */
   const low = D.free / D.total < 0.1;
@@ -494,6 +994,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 
   $('#up').onclick = () => { if (stack.length > 1) { stack.pop(); render(); } };
   document.addEventListener('keydown', (ev) => {
+    if (ev.target.closest('input, textarea, select, [contenteditable="true"]')) return;
     if ((ev.key === 'Backspace' || ev.key === 'Escape') && stack.length > 1) {
       ev.preventDefault();
       stack.pop();
@@ -510,14 +1011,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
     const i = path.lastIndexOf('\\');
     const cell = el('td');
     cell.append(el('div', 'fname', path.slice(i + 1)), el('div', 'fdir', path.slice(0, i + 1)));
-    const copy = el('button', 'copy', 'Copy path');
-    copy.onclick = async () => {
-      try { await navigator.clipboard.writeText(path); copy.textContent = 'Copied'; }
-      catch (e) { copy.textContent = 'Copy failed'; }
-      setTimeout(() => { copy.textContent = 'Copy path'; }, 1500);
-    };
     const c3 = el('td', 'r');
-    c3.append(copy);
+    c3.append(copyButton(path));
     tr.append(cell, el('td', 'r num', fmt(size)), c3);
     tbody.append(tr);
   }
@@ -539,6 +1034,217 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
     types.append(row);
   }
 
+  /* ---------- ways to save space ---------- */
+  const SAFETY = { regenerable: 'Can be rebuilt', windows: 'Use Windows cleanup', review: 'Review first', system: 'Managed by Windows' };
+  const total = (values) => values.reduce((sum, value) => sum + value, 0);
+
+  function showInMap(path) {
+    stack.length = 1;
+    let node = D.tree;
+    for (const part of path.split('\\').filter(Boolean).slice(1)) {
+      const next = (node.c || []).find((c) => !c.k && !isSpecial(c) && c.n.toLowerCase() === part.toLowerCase());
+      if (!next) break;
+      stack.push(next);
+      node = next;
+    }
+    render();
+    $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function mapButton(path) {
+    const button = el('button', 'copy', 'Show in map');
+    button.title = 'Open the nearest folder shown in the map (folders under 25 MB are grouped)';
+    button.onclick = () => showInMap(path);
+    return button;
+  }
+  function lazyDetails(label, build) {
+    const details = el('details', 'cluster-files');
+    details.append(el('summary', null, label));
+    details.addEventListener('toggle', () => {
+      if (details.open && !details.dataset.ready) { details.dataset.ready = '1'; details.append(build()); }
+    });
+    return details;
+  }
+  function itemTable(headers, rows, limit = 10) {
+    const wrap = el('div', 'scroll-x');
+    const table = el('table', 'items');
+    const head = el('thead');
+    const headRow = el('tr');
+    headers.forEach((name, i) => headRow.append(el('th', i ? 'r' : null, name)));
+    headRow.append(el('th'));
+    head.append(headRow);
+    const body = el('tbody');
+    table.append(head, body);
+    const more = el('button', 'copy more');
+    let shown = 0;
+    more.onclick = () => {
+      for (const row of rows.slice(shown, shown + limit)) {
+        const tr = el('tr');
+        const first = el('td');
+        const split = row.path.lastIndexOf('\\');
+        first.append(el('div', 'fname', row.name || row.path.slice(split + 1)), el('div', 'fdir', row.dir || row.path.slice(0, split + 1)));
+        if (row.note) first.append(el('div', 'fdir', row.note));
+        tr.append(first);
+        for (const cell of row.cells) tr.append(el('td', 'r num', cell));
+        const actions = el('td', 'actions');
+        actions.append(copyButton(row.path), mapButton(row.path));
+        tr.append(actions);
+        body.append(tr);
+      }
+      shown = Math.min(rows.length, shown + limit);
+      more.textContent = 'Show more (' + nf.format(rows.length - shown) + ' hidden)';
+      more.hidden = shown >= rows.length;
+    };
+    more.onclick();
+    wrap.append(table, more);
+    return wrap;
+  }
+
+  function renderOpportunities(I) {
+    const bySafety = (safety) => total(I.categories.filter((c) => c.safety === safety).map((c) => c.bytes));
+    const cold = total(I.age.bytes.map((row) => total(row.slice(I.age.cold_from))));
+    const opps = [
+      ['Caches and build outputs', 'Recreated by the apps and tools that made them when needed again', bySafety('regenerable'), '#cleanup-card'],
+      ['Windows cleanup', 'Temporary files, update downloads, previous Windows, Recycle Bin', bySafety('windows'), '#cleanup-card'],
+      ['Worth reviewing', 'Installers in Downloads, crash dumps, large logs, virtual disks', bySafety('review'), '#cleanup-card'],
+      ['Identical copies', 'Every copy beyond the first', D.duplicates ? D.duplicates.potential_savings : null, '#dupe-title', 'run with --duplicates'],
+      ['Archives already extracted', 'Archives with a same-named folder beside them: ' + nf.format(I.archives.count), I.archives.bytes, '#archives-card'],
+      ['Older versions side by side', 'All but the newest version, in groups: ' + nf.format(I.versions.count), I.versions.bytes, '#versions-card'],
+      ['Not modified for 2+ years', 'Candidates to move to an external drive or cloud archive', cold, '#age-card'],
+      ['Transparent compression', 'Rough upper estimate from sampled file contents', I.compression.estimate, '#compression-card', 'run with --inspect'],
+    ];
+    const max = Math.max(1, ...opps.map((opp) => opp[2] || 0));
+    for (const [title, description, bytes, target, missing] of opps) {
+      const button = el('button', 'opp');
+      const value = el('div', 'v', bytes == null ? '-' : fmt(bytes));
+      value.append(el('small', null, bytes == null ? missing : bytes ? pct(bytes, D.used) + ' of used' : 'none found'));
+      button.append(el('div', 'nm', title), value, el('div', 'd', description), bar((bytes || 0) / max, 'share'));
+      button.onclick = () => $(target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#opps').append(button);
+    }
+  }
+
+  function renderCleanup(I) {
+    const box = $('#cleanup');
+    if (!I.categories.length) { box.append(el('p', 'muted', 'No well-known cleanup locations found.')); return; }
+    for (const cat of I.categories) {
+      const wrap = el('div', 'cat');
+      const head = el('div', 'cat-head');
+      head.append(el('strong', null, cat.label), el('span', 'badge ' + cat.safety, SAFETY[cat.safety]), el('span', 'v', fmt(cat.bytes)));
+      wrap.append(head, el('p', null, cat.advice + ' ' + nf.format(cat.count) + (cat.count === 1 ? ' location, ' : ' locations, ') +
+        nf.format(cat.files) + (cat.files === 1 ? ' file.' : ' files.')));
+      wrap.append(lazyDetails('Show largest locations', () => itemTable(['Location', 'Size', 'Files'],
+        cat.items.map(([path, size, files]) => ({ path, cells: [fmt(size), nf.format(files)] })))));
+      box.append(wrap);
+    }
+  }
+
+  function renderAge(I) {
+    const A = I.age;
+    const max = Math.max(1, ...A.bytes.flat());
+    const table = $('#heat');
+    const head = el('thead');
+    const headRow = el('tr');
+    headRow.append(el('th', null, 'Kind'));
+    for (const name of A.buckets) headRow.append(el('th', null, name));
+    headRow.append(el('th', null, 'Total'));
+    head.append(headRow);
+    const body = el('tbody');
+    const kinds = A.kinds.map((_, k) => k).filter((k) => total(A.bytes[k])).sort((a, b) => total(A.bytes[b]) - total(A.bytes[a]));
+    for (const k of kinds) {
+      const row = el('tr');
+      row.append(el('td', null, A.kinds[k]));
+      A.buckets.forEach((name, b) => {
+        const bytes = A.bytes[k][b];
+        const level = Math.sqrt(bytes / max);
+        const button = el('button', level > 0.55 ? 'dark' : null, bytes ? fmt(bytes) : '-');
+        button.style.background = 'color-mix(in srgb, var(--seq) ' + Math.round(level * 90) + '%, var(--surface))';
+        button.title = A.kinds[k] + ', modified ' + name.toLowerCase() + ': ' + fmt(bytes) + ' in ' + nf.format(A.files[k][b]) + ' files';
+        button.setAttribute('aria-pressed', 'false');
+        button.disabled = !bytes;
+        button.onclick = () => {
+          for (const other of table.querySelectorAll('button[aria-pressed="true"]')) other.setAttribute('aria-pressed', 'false');
+          button.setAttribute('aria-pressed', 'true');
+          const box = $('#cell-files');
+          box.replaceChildren(el('h3', null, 'Largest files: ' + A.kinds[k] + ', modified ' + name.toLowerCase()),
+            itemTable(['File', 'Size', 'Modified'], A.top[k][b].map(([path, size, mtime]) =>
+              ({ path, cells: [fmt(size), new Date(mtime * 1000).toLocaleDateString()] }))));
+        };
+        const cell = el('td');
+        cell.append(button);
+        row.append(cell);
+      });
+      row.append(el('td', 'num', fmt(total(A.bytes[k]))));
+      body.append(row);
+    }
+    const foot = el('tfoot');
+    const footRow = el('tr');
+    footRow.append(el('td', null, 'All kinds'));
+    A.buckets.forEach((_, b) => footRow.append(el('td', 'num', fmt(total(A.bytes.map((row) => row[b]))))));
+    footRow.append(el('td', 'num', fmt(total(A.bytes.flat()))));
+    foot.append(footRow);
+    table.append(head, body, foot);
+  }
+
+  function renderArchives(I) {
+    const box = $('#archives');
+    const pairs = I.archives.pairs;
+    if (!pairs.length) { box.append(el('p', 'muted', 'No archives found next to a folder with the same name.')); return; }
+    const check = (pair) => pair.checked ? (pair.entries ? nf.format(pair.matched) + ' of ' + nf.format(pair.entries) +
+      ' entries present' + (pair.truncated ? ' (first entries only)' : '') : 'Empty archive') :
+      I.inspected && pair.archive.toLowerCase().endsWith('.zip') ? 'Unreadable' : 'Name match';
+    box.append(itemTable(['Archive', 'Archive size', 'Folder size', 'Check'], pairs.map((pair) =>
+      ({ path: pair.archive, cells: [fmt(pair.archive_size), fmt(pair.folder_size), check(pair)] }))));
+    if (!I.inspected) box.append(el('p', 'hint', 'Run with --inspect to compare zip contents against the folder (file names and sizes only).'));
+  }
+
+  function renderVersions(I) {
+    const box = $('#versions');
+    const groups = I.versions.groups;
+    if (!groups.length) { box.append(el('p', 'muted', 'No side-by-side versions of 25 MB or more found.')); return; }
+    box.append(itemTable(['Newest version', 'Versions', 'All but newest'], groups.map((group) => ({
+      path: group.folder, name: group.newest, dir: group.folder,
+      note: 'Older: ' + group.items.filter(([name]) => name !== group.newest).map(([name, size]) => name + ' (' + fmt(size) + ')').join(', '),
+      cells: [nf.format(group.items.length), fmt(group.older_bytes)],
+    }))));
+  }
+
+  function renderCompression(I) {
+    const C = I.compression;
+    const box = $('#compression');
+    box.append(el('p', 'hint', fmt(total(C.types.map((row) => row[1]))) + ' is in formats that usually compress well (text, logs, dumps, ' +
+      'uncompressed images and audio, build files, programs). ' + fmt(C.already_bytes) + ' is in formats that are already ' +
+      'compressed (photos, video, music, archives, Office files), where more compression gains little. NTFS compression is ' +
+      'already on for ' + nf.format(C.ntfs_compressed[1]) + ' files (' + fmt(C.ntfs_compressed[0]) + ' before compression).'),
+    el('p', 'hint', 'Windows can compress folders transparently: Properties > Advanced > Compress contents to save disk space. ' +
+      'It costs some CPU and suits rarely changed files; avoid it for databases, virtual disks and games. ' +
+      'compact /compactos:query reports (without changing anything) whether Windows itself is compressed.'));
+    if (!I.inspected) box.append(el('p', 'hint', 'Run with --inspect to measure compressibility from small samples of the largest files of each type.'));
+    const table = el('table');
+    const head = el('tr');
+    for (const name of ['Type', 'Size', 'Files', 'Samples shrink to', 'Estimated savings']) head.append(el('th', name === 'Type' ? null : 'r', name));
+    const thead = el('thead');
+    thead.append(head);
+    const body = el('tbody');
+    for (const [ext, bytes, files, ratio, estimate, sampled] of C.types) {
+      const row = el('tr');
+      row.append(el('td', 'fname', ext), el('td', 'r num', fmt(bytes)), el('td', 'r num', nf.format(files)),
+        el('td', 'r num', ratio == null ? '-' : (ratio < 0.1 ? (ratio * 100).toFixed(1) : Math.round(ratio * 100)) + '% (' +
+          sampled + (sampled === 1 ? ' file)' : ' files)')),
+        el('td', 'r num', estimate == null ? '-' : fmt(estimate)));
+      body.append(row);
+    }
+    table.append(thead, body);
+    const scroller = el('div', 'scroll-x');
+    scroller.append(table);
+    box.append(scroller);
+    if (I.inspected) box.append(el('p', 'hint', 'Samples use zlib on up to three 64 KB pieces per file; NTFS compression is usually weaker, so treat estimates as an upper bound.'));
+  }
+
+  if (D.insights) {
+    $('#savings').hidden = false;
+    for (const draw of [renderOpportunities, renderCleanup, renderAge, renderArchives, renderVersions, renderCompression]) draw(D.insights);
+  }
+
   /* ---------- notes ---------- */
   const notes = [
     'Folders and files under 25 MB are grouped as "(smaller items)" to keep the map readable.',
@@ -551,8 +1257,12 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
       ', e.g. OneDrive "Files On-Demand") were left out because they are not stored on this disk.');
   }
   notes.push('To refresh, run python scan_disk.py ' + D.drive + ' in this folder and reload the page.');
+  if (D.duplicates) notes.push('Potential duplicate space uses logical file sizes, not guaranteed reclaimable storage. Identical system or application files may still be required.');
+  if (D.insights) notes.push('Ways to save space are suggestions from file names, locations, sizes and dates' +
+    (D.insights.inspected ? ', plus zip directories and small content samples' : '') + '. Some sync and backup tools reset last-modified dates.');
   for (const n of notes) $('#notes').append(el('li', null, n));
 
+  initDuplicates();
   render();
 })();
 </script>
