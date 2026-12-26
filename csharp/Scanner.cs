@@ -71,6 +71,14 @@ internal sealed class DiskScanner
         };
     }
 
+    /// <summary>Roughly how many bytes a scan of this folder will find, for showing progress. Only known for whole drives.</summary>
+    public static long? ExpectedBytes(string rootPath)
+    {
+        if (!OperatingSystem.IsWindows() || !string.Equals(rootPath, Path.GetPathRoot(rootPath), StringComparison.OrdinalIgnoreCase)) return null;
+        try { return FindDrive(rootPath) is { } drive ? drive.TotalSize - drive.TotalFreeSpace : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     /// <summary>Finds the volume that holds the path: the drive whose mount point is the longest prefix of it.</summary>
     private static DriveInfo? FindDrive(string fullPath)
     {
@@ -217,13 +225,14 @@ internal sealed class ScanStatus
     public long Directories { get; private set; }
     public long Files { get; private set; }
     public long Bytes { get; private set; }
+    public long? ExpectedBytes { get; private set; }
     public string? Error { get; private set; }
-    public void Start(string root) { lock (_gate) { State = "scanning"; Root = root; Error = null; CurrentPath = ""; Directories = Files = Bytes = 0; } }
+    public void Start(string root, long? expectedBytes) { lock (_gate) { State = "scanning"; Root = root; ExpectedBytes = expectedBytes; Error = null; CurrentPath = ""; Directories = Files = Bytes = 0; } }
     public void SetCurrent(string path, long dirs, long files, long bytes) { lock (_gate) { CurrentPath = path; Directories = dirs; Files = files; Bytes = bytes; } }
     public void Complete() { lock (_gate) State = "complete"; }
     public void Fail(string error) { lock (_gate) { State = "error"; Error = error; } }
     public void Cancel() { lock (_gate) State = "cancelled"; }
-    public object Snapshot() { lock (_gate) return new { state = State, root = Root, currentPath = CurrentPath, directories = Directories, files = Files, bytes = Bytes, error = Error }; }
+    public object Snapshot() { lock (_gate) return new { state = State, root = Root, currentPath = CurrentPath, directories = Directories, files = Files, bytes = Bytes, expectedBytes = ExpectedBytes, error = Error }; }
 }
 
 internal sealed class ScanData

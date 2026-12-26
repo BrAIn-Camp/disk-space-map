@@ -71,6 +71,7 @@ internal static class DiskSpaceServer
             app.MapGet("/", context => ServeEmbedded(context, "wwwroot.index.html", "text/html; charset=utf-8"));
             app.MapGet("/preview", context => ServeEmbedded(context, "wwwroot.preview.html", "text/html; charset=utf-8"));
             app.MapGet("/favicon.ico", context => ServeEmbedded(context, "app.ico", "image/x-icon"));
+            app.MapGet("/loader.js", context => ServeEmbedded(context, "wwwroot.loader.js", "text/javascript; charset=utf-8"));
             app.MapGet("/viewer.js", context => ServeEmbedded(context, "wwwroot.viewer.js", "text/javascript; charset=utf-8"));
             app.MapGet("/api/ping", () => new { app = AppName, pid = Environment.ProcessId, scans = Sessions.Count });
             app.MapGet("/api/status", (HttpRequest http) => Get(http)?.Status.Snapshot() ?? new ScanStatus().Snapshot());
@@ -260,7 +261,7 @@ internal static class DiskSpaceServer
         int workers = Math.Clamp(workerCount, 1, 16);
         var session = new ScanSession(Interlocked.Increment(ref _nextId));
         Sessions[session.Id] = session;
-        session.Status.Start(root);
+        session.Status.Start(root, DiskScanner.ExpectedBytes(root));
         CancellationToken token = session.Cts.Token;
         _ = Task.Run(async () =>
         {

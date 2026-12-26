@@ -8,6 +8,7 @@
   <ItemGroup>
     <EmbeddedResource Include="app.ico" />
     <EmbeddedResource Include="wwwroot/index.html" />
+    <EmbeddedResource Include="wwwroot/loader.js" />
     <EmbeddedResource Include="wwwroot/preview.html" />
     <EmbeddedResource Include="wwwroot/viewer.js" />
   </ItemGroup>
