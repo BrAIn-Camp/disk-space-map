@@ -1,0 +1,3 @@
+# Third-party file, kept exactly as published
+*.min.js -text
+*.heic binary

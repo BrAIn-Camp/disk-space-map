@@ -4,9 +4,19 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>0.0.0-dev</Version> <!-- releases take theirs from the version tag -->
+  </PropertyGroup>
+  <!-- 'dotnet publish -r win-x64' makes one exe with .NET and everything else inside, so there is nothing to install. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="app.ico" />
+    <EmbeddedResource Include="wwwroot/d3.min.js" />
     <EmbeddedResource Include="wwwroot/index.html" />
     <EmbeddedResource Include="wwwroot/loader.js" />
     <EmbeddedResource Include="wwwroot/preview.html" />

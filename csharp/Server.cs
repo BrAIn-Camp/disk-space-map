@@ -24,6 +24,8 @@ internal sealed class ScanSession(int id)
 internal static class DiskSpaceServer
 {
     public const string AppName = "DiskSpaceMap";
+    /// <summary>The release this was built as, e.g. "2.1.0" (the build adds "+commit", which is dropped here).</summary>
+    public static readonly string Version = typeof(DiskSpaceServer).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
     public static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName);
     public static readonly string InfoFile = Path.Combine(DataDirectory, "server.json");
     // Each folder level nests two JSON levels. The default limit of 64 fails on trees about 30 folders deep.
@@ -71,9 +73,10 @@ internal static class DiskSpaceServer
             app.MapGet("/", context => ServeEmbedded(context, "wwwroot.index.html", "text/html; charset=utf-8"));
             app.MapGet("/preview", context => ServeEmbedded(context, "wwwroot.preview.html", "text/html; charset=utf-8"));
             app.MapGet("/favicon.ico", context => ServeEmbedded(context, "app.ico", "image/x-icon"));
+            app.MapGet("/d3.min.js", context => ServeEmbedded(context, "wwwroot.d3.min.js", "text/javascript; charset=utf-8"));
             app.MapGet("/loader.js", context => ServeEmbedded(context, "wwwroot.loader.js", "text/javascript; charset=utf-8"));
             app.MapGet("/viewer.js", context => ServeEmbedded(context, "wwwroot.viewer.js", "text/javascript; charset=utf-8"));
-            app.MapGet("/api/ping", () => new { app = AppName, pid = Environment.ProcessId, scans = Sessions.Count });
+            app.MapGet("/api/ping", () => new { app = AppName, version = Version, pid = Environment.ProcessId, scans = Sessions.Count });
             app.MapGet("/api/status", (HttpRequest http) => Get(http)?.Status.Snapshot() ?? new ScanStatus().Snapshot());
             app.MapGet("/api/data", (HttpRequest http) => Get(http)?.Data is { } data ? Results.Json(data, JsonOptions) : Results.NoContent());
             app.MapPost("/api/scan", (ScanRequest request) =>

@@ -1,0 +1,72 @@
+name: Build and test
+
+# Every change is built and tested. A version tag also publishes the exe as a release:
+#   git tag v2.1.1
+#   git push origin v2.1.1
+# The exe from any run can be downloaded from the run's page, under Artifacts.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0-dev' }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          dotnet publish csharp -r win-x64 -o dist -p:Version=$version
+
+      - name: Test
+        run: python tests/check_app.py dist/DiskSpaceMap.exe $env:VERSION
+
+      - name: Collect the licences of everything inside the exe
+        run: |
+          $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages: ', ''
+          $magick = ([xml](Get-Content csharp/DiskSpaceMap.csproj)).SelectSingleNode("//PackageReference[@Include='Magick.NET-Q8-AnyCPU']").Version
+          $dotnet = Split-Path (Get-Command dotnet).Source
+          $parts = [ordered]@{
+            'Disk Space Map' = 'LICENSE'
+            'd3' = 'csharp/licenses/d3.txt'
+            'Magick.NET and ImageMagick' = "$packages/magick.net-q8-anycpu/$magick/Notice.txt"
+            '.NET' = "$dotnet/LICENSE.txt"
+            '.NET third-party notices' = "$dotnet/ThirdPartyNotices.txt"
+          }
+          $parts.GetEnumerator() | ForEach-Object { "==== $($_.Key) ====`n"; Get-Content $_.Value -Raw -ErrorAction Stop; "`n" } | Set-Content dist/LICENSES.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DiskSpaceMap
+          path: |
+            dist/DiskSpaceMap.exe
+            dist/LICENSES.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: DiskSpaceMap
+
+      - run: gh release create "$GITHUB_REF_NAME" DiskSpaceMap.exe LICENSES.txt --title "Disk Space Map ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
