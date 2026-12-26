@@ -140,6 +140,8 @@ td.r, th.r { text-align: right; white-space: nowrap; }
 .type .v small { display: block; color: var(--muted); font-size: 11px; }
 
 .notes { margin-top: 16px; }
+.foot { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+.foot a { color: inherit; }
 .notes ul { margin: 0; padding-left: 18px; color: var(--ink-2); }
 .notes li { margin: 4px 0; }
 code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--grid); padding: 1px 5px; border-radius: 4px; }
@@ -331,6 +333,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
       <ul id="notes"></ul>
     </div>
   </div>
+
+  <p class="foot">Disk Space Map <span id="version"></span> &middot; <a href="https://github.com/BrAIn-Camp/disk-space-map/releases" target="_blank" rel="noopener noreferrer">Check for a newer version</a></p>
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="pv" role="dialog" aria-modal="true" aria-label="File preview">
@@ -345,7 +349,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 <script src="/viewer.js"></script>
 <script src="/loader.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous"></script>
+<script src="/d3.min.js"></script>
 <script>
 (async function () {
   const $ = (s) => document.querySelector(s);
@@ -355,6 +359,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   const D = response.ok && response.status !== 204 ? await response.json() : null;
   const setMsg = (t) => { $('#action-message').textContent = t; };
   const jsonPost = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  fetch('/api/ping').then((r) => r.json()).then((p) => { $('#version').textContent = p.version; }).catch(() => {});
 
   /* ---------- toolbar: options (remembered between pages) ---------- */
   const OPT_KEY = 'dsm.options';

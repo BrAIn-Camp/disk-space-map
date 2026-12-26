@@ -22,6 +22,7 @@ internal static class Cli
                            (default: automatic, 25MB stepping down if nothing is found)
           --workers N      parallel directory readers, 1-16 (default 4)
           --no-open        don't open a browser tab, just print the address
+          --version        show the version
           -h, --help       show this help
         """;
 
@@ -42,6 +43,7 @@ internal static class Cli
                 case "--serve": serve = true; break; // internal: run as the background server
                 case "--no-open": noOpen = true; break;
                 case "-h" or "--help" or "/?": Console.WriteLine(HelpText); return 0;
+                case "--version": Console.WriteLine(DiskSpaceServer.Version); return 0;
                 case "--workers":
                     if (i + 1 >= args.Length || !int.TryParse(args[++i], out workers)) return Fail("--workers needs a number.");
                     break;
@@ -80,6 +82,13 @@ internal static class Cli
         }
 
         string? baseUrl = await FindServerAsync();
+        // After an update the old version may still be running in the background, and would show its old pages.
+        if (baseUrl is not null && await ServerVersionAsync(baseUrl) != DiskSpaceServer.Version)
+        {
+            Console.WriteLine("A different version is running; replacing it.");
+            if (await StopAsync() != 0) return 1;
+            baseUrl = null;
+        }
         if (baseUrl is null)
         {
             baseUrl = await SpawnServerAsync();
@@ -136,6 +145,17 @@ internal static class Cli
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { Console.WriteLine($"DiskSpaceMap is running at {baseUrl}"); }
         return 0;
+    }
+
+    /// <summary>Returns the running server's version, or null if it is too old to say.</summary>
+    private static async Task<string?> ServerVersionAsync(string baseUrl)
+    {
+        try
+        {
+            using JsonDocument ping = JsonDocument.Parse(await Http.GetStringAsync(baseUrl + "/api/ping"));
+            return ping.RootElement.TryGetProperty("version", out JsonElement version) ? version.GetString() : null;
+        }
+        catch (Exception ex) when (ex is JsonException or HttpRequestException or TaskCanceledException) { return null; }
     }
 
     /// <summary>Returns the address of the running server, or null if there isn't a responsive one.</summary>
