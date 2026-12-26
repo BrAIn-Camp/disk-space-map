@@ -74,7 +74,7 @@ internal static class Cli
         string? folder = null;
         if (path is not null)
         {
-            try { folder = Path.GetFullPath(path.Trim().Trim('"')); }
+            try { folder = DiskSpaceServer.FullFolderPath(path); }
             catch (Exception) { return Fail($"Not a valid path: {path}"); }
             if (!Directory.Exists(folder)) return Fail($"Folder not found: {folder}");
         }
@@ -157,22 +157,20 @@ internal static class Cli
     private static async Task<string?> SpawnServerAsync()
     {
         string exe = Environment.ProcessPath ?? throw new InvalidOperationException("Cannot find this program's path.");
-        var startInfo = new ProcessStartInfo(exe)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            // Redirecting the standard streams stops the server holding on to this console's pipes.
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
+        // The server outlives this command, so it must not hold on to anything of the caller's: not the current
+        // folder (Windows couldn't delete or rename it), and not the output pipe (a script reading it would hang).
+        // On Windows a child inherits our pipe handles even when its own streams are redirected, unless the shell starts it.
+        var startInfo = OperatingSystem.IsWindows()
+            ? new ProcessStartInfo(exe) { UseShellExecute = true, WindowStyle = ProcessWindowStyle.Hidden }
+            : new ProcessStartInfo(exe) { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        startInfo.WorkingDirectory = AppContext.BaseDirectory;
         // Under 'dotnet run' / 'dotnet DiskSpaceMap.dll' the process is dotnet itself and the dll is an argument.
         if (string.Equals(Path.GetFileNameWithoutExtension(exe), "dotnet", StringComparison.OrdinalIgnoreCase))
             startInfo.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
         startInfo.ArgumentList.Add("--serve");
 
         using Process? server = Process.Start(startInfo);
-        server?.StandardInput.Close();
+        if (startInfo.RedirectStandardInput) server?.StandardInput.Close();
 
         for (int i = 0; i < 75; i++)
         {

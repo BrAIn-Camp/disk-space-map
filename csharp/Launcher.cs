@@ -69,6 +69,9 @@ internal static class Launcher
     {
         ".exe", ".com", ".scr", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta",
         ".msi", ".msp", ".lnk", ".url", ".reg", ".cpl", ".jar", ".appref-ms", ".application", ".gadget",
+        ".pif", ".msc", ".chm", ".scf", ".inf", ".vb", ".ws", ".wsc", ".sct", ".ps1xml", ".psc1", ".xll",
+        ".msix", ".msixbundle", ".appx", ".appxbundle", ".appinstaller", ".settingcontent-ms", ".library-ms", ".search-ms",
+        ".py", ".pyw", ".pyz", ".pyzw", ".rb", ".pl", ".ahk",
         ".sh", ".command", ".app", ".pkg", ".run", ".bin", ".desktop",
     };
 

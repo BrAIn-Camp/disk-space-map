@@ -326,7 +326,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 </div>
 <script src="/viewer.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous"></script>
 <script>
 (async function () {
   const $ = (s) => document.querySelector(s);
@@ -437,7 +437,10 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
       $('#scan-message').textContent = s.state === 'error' ? 'Scan failed: ' + s.error : s.state === 'scanning' ? 'Scanning\u2026 ' + s.currentPath : s.state === 'cancelled' ? 'Scan cancelled.' : s.state === 'complete' ? 'Scan complete. Loading map\u2026' : 'Type a folder or drive to scan.';
       $('#scan-progress').textContent = s.state === 'scanning' ? s.directories.toLocaleString() + ' folders \u00b7 ' + s.files.toLocaleString() + ' files \u00b7 ' + fmtProgress(s.bytes) + ' scanned' : '';
       $('#cancel-button').style.display = s.state === 'scanning' ? 'inline-block' : '';
-      if (s.state === 'complete') location.reload();
+      if (s.state === 'complete') {
+        if (response.ok) location.reload(); // the data wasn't ready when this page loaded
+        else $('#scan-message').textContent = 'The scan finished, but the map could not be loaded (HTTP ' + response.status + ').';
+      }
     }
     const initial = await (await fetch('/api/status' + q)).json();
     if (initial.root) showStatic(initial.root);

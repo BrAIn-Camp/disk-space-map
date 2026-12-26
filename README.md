@@ -33,6 +33,22 @@ python scan_disk.py        # your Windows drive
 python scan_disk.py D:     # another drive
 ```
 
+## C# version (any folder, more features)
+
+[`csharp/`](csharp) is a separate version by [Rob Chambers](https://github.com/robch). It scans any folder, not just
+whole drives, previews photos, videos and PDFs, has right-click menus (open, show in Explorer, open a shell here), and
+can save scans to reopen later. There's no exe download for it yet. To build it you need the
+[.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```
+cd csharp
+dotnet run -- C:\          # scan a drive or folder and open the map
+dotnet run -- stop         # stop the background server
+```
+
+It runs a small server in the background that only this computer can reach. Scans stay in memory until you stop it.
+Run `dotnet run -- --help` for the options.
+
 ## Privacy
 
 Everything stays on your computer. The map page contains your folder and file names,

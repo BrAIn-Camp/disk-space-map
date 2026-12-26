@@ -26,7 +26,8 @@ internal static class DiskSpaceServer
     public const string AppName = "DiskSpaceMap";
     public static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName);
     public static readonly string InfoFile = Path.Combine(DataDirectory, "server.json");
-    public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    // Each folder level nests two JSON levels. The default limit of 64 fails on trees about 30 folders deep.
+    public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { MaxDepth = 2048 };
 
     private static readonly ConcurrentDictionary<int, ScanSession> Sessions = new();
     private static int _nextId;
@@ -45,7 +46,10 @@ internal static class DiskSpaceServer
 
         using (lockFile)
         {
-            WebApplicationBuilder builder = WebApplication.CreateBuilder();
+            WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+            // Take no settings from files or environment variables: a "Kestrel" section in some project's
+            // appsettings.json would override the address below and could expose this server to the network.
+            builder.Configuration.Sources.Clear();
             builder.Logging.ClearProviders();
             WebApplication app = builder.Build();
             app.Urls.Clear();
@@ -197,6 +201,7 @@ internal static class DiskSpaceServer
         await using Stream stream = assembly.GetManifestResourceStream(resource)!;
         context.Response.ContentType = contentType;
         context.Response.Headers.CacheControl = "no-cache";
+        context.Response.Headers.XFrameOptions = "DENY"; // other sites can't embed the page and trick someone into clicking it
         await stream.CopyToAsync(context.Response.Body);
     }
 
@@ -234,11 +239,20 @@ internal static class DiskSpaceServer
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return null; }
     }
 
+    /// <summary>Cleans up a typed folder and makes it absolute. "C:" means the whole drive here; to Windows it means
+    /// "the current folder on C:", which would silently scan the wrong place. Throws if the path is not valid.</summary>
+    public static string FullFolderPath(string typed)
+    {
+        string path = typed.Trim().Trim('"');
+        if (OperatingSystem.IsWindows() && path.Length == 2 && path[1] == ':') path += Path.DirectorySeparatorChar;
+        return Path.GetFullPath(path);
+    }
+
     /// <summary>Validates the folder and starts scanning it in the background. Returns the new session, or an error message.</summary>
     private static (ScanSession? Session, string? Error) StartScan(string? requestedPath, int workerCount, long? minBytes)
     {
-        string root = string.IsNullOrWhiteSpace(requestedPath) ? DefaultRoot() : requestedPath.Trim().Trim('"');
-        try { root = Path.GetFullPath(root); }
+        string root = string.IsNullOrWhiteSpace(requestedPath) ? DefaultRoot() : requestedPath;
+        try { root = FullFolderPath(root); }
         catch (Exception) { return (null, $"Not a valid path: {root}"); }
         if (!Directory.Exists(root)) return (null, $"Folder not found: {root}");
 
