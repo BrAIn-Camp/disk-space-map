@@ -1,6 +1,6 @@
 # Disk Space Map
 
-<img src="csharp/app.ico" width="96" align="right" alt="">
+<img src="logo.png" width="96" align="right" alt="">
 
 See what is filling up your Windows drive. A quick scan, then a clickable map
 in your browser, a bit like WinDirStat.
