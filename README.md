@@ -1,42 +1,92 @@
 # Disk Space Map
 
+<img src="logo.png" width="96" align="right" alt="">
+
 See what is filling up your Windows drive. A quick scan, then a clickable map
 in your browser, a bit like WinDirStat.
 
+[![Build and test](https://github.com/BrAIn-Camp/disk-space-map/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/BrAIn-Camp/disk-space-map/actions/workflows/build.yml)
+
+![A drive shown as colored blocks, with the largest folders listed beside it](docs/screenshot.png)
+
 - **Treemap**: bigger block = more space. Click a block to zoom in, Backspace or **Up** to go back.
-- **Largest files**: your 100 biggest files, with a button to copy each path.
+- **Largest files**: your 100 biggest files.
 - **Space by file type**: which kinds of files (.mp4, .zip, ...) use the most.
-- **Ways to save space**: caches and build outputs, Windows cleanup targets, archives
-   sitting next to their extracted folder, old versions side by side, data by age, and
-   compression potential. Suggestions only; nothing is changed.
-- **Identical files (optional)**: groups of matching files, sorted by potential extra
-   space, file size, or copy count. Filter paths, page through groups, and compare
-   two locations side by side, including groups with more than two copies.
-- **Copies grouped by location**: add up many small duplicates by where they live,
-   such as a photo folder that is also inside a cloud backup, so whole collections show
-   their combined size.
+- **Previews**: click a photo, video, song or PDF to look at it without leaving the map.
+- **Right-click** anything to show it in Explorer, open a terminal there, or copy its path.
+- **Snapshots**: save a scan and open it again later.
 
-## Use it
+The [Python version](#the-original-python-version) can also find identical files and suggest ways to save space.
 
-You need [Python 3](https://www.python.org/downloads/) (3.8 or newer). Nothing else to install.
+## Download and run
 
-1. Download this repo (**Code → Download ZIP**) and unzip it.
-2. Open a terminal in the folder and run:
+1. Download **DiskSpaceMap.exe** from the [latest release](https://github.com/BrAIn-Camp/disk-space-map/releases/latest).
+   There's nothing to install.
+2. Double-click it. It opens in your browser.
+3. Type a drive or folder, such as `C:` or `D:\Photos`, and press Enter.
 
-   ```
-   python scan_disk.py
-   ```
+Windows may say **"Windows protected your PC"** because the exe isn't code-signed.
+Click **More info**, then **Run anyway**. If you'd rather not, build it yourself or use Python instead (below).
 
-   It scans your Windows drive (usually `C:`), which takes a minute or two, then opens the map.
-   To scan another drive: `python scan_disk.py D:`
+**To scan with one click**, make a shortcut to the exe and add the drive after its path in the shortcut's
+**Target** box, for example `C:\Tools\DiskSpaceMap.exe C:\`. Then pin the shortcut to your taskbar.
 
-3. To refresh later, run the same command again and reload the page.
+**To close it completely**, run `DiskSpaceMap.exe stop` in a terminal. Closing the browser tab leaves a small server
+running in the background, which keeps your scans until you stop it or restart the computer.
 
-Start with a normal terminal, not administrator. Protected system folders (like
-System Restore points) show up as one hatched block. Administrator access can
-make the scan more complete, but is not required.
+**To update**, run `DiskSpaceMap.exe stop`, then replace the exe with the
+[latest one](https://github.com/BrAIn-Camp/disk-space-map/releases/latest). The app never checks for updates by itself;
+its version is at the bottom of the page.
 
-## Find Identical Files
+**For a more complete scan**, stop it, then right-click the exe and choose **Run as administrator**. Without that,
+protected system folders (like System Restore points) show up as one hatched block.
+
+Works on Windows 10 and 11, including ARM laptops on Windows 11 (through Windows' built-in
+x64 emulation). It works offline.
+
+Run `DiskSpaceMap.exe --help` for the command line options.
+
+## Privacy
+
+Everything stays on your computer, and the app doesn't connect to the internet. Its server only answers requests from the computer it runs on.
+Snapshots and previews of iPhone (HEIC) photos are kept in `%LOCALAPPDATA%\DiskSpaceMap`. Snapshots contain your
+folder and file names, so think before sharing one.
+
+## Build it yourself
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```
+cd csharp
+dotnet run -- C:\          # scan a drive or folder and open the map
+dotnet run -- stop         # stop the background server
+```
+
+To make the single exe and test it (this needs Python 3.8+, stops a running Disk Space Map, and opens an Explorer window):
+
+```
+dotnet publish -r win-x64 -o ../dist
+python ../tests/check_app.py ../dist/DiskSpaceMap.exe
+```
+
+GitHub Actions builds and tests every change. Pushing a version tag (`git tag v2.1.1`, then `git push origin v2.1.1`)
+also publishes the exe as a new release.
+
+## The original Python version
+
+It scans whole drives and saves the map as a page you can reopen without rescanning. It can also find identical files
+and suggest ways to save space.
+Needs [Python 3.8+](https://www.python.org/downloads/), and an internet connection to draw the map.
+
+```
+python scan_disk.py        # your Windows drive
+python scan_disk.py D:     # another drive
+```
+
+The map is saved as `disk-map-C.html` next to the script; use `--out FOLDER` to save it elsewhere.
+Its last exe is in [v1.0.0](https://github.com/BrAIn-Camp/disk-space-map/releases/tag/v1.0.0), without the features below.
+
+### Find identical files
 
 Duplicate detection is opt-in because it reads file contents, unlike the normal
 metadata-only disk map. To scan the whole accessible C: drive:
@@ -99,7 +149,7 @@ make actual recoverable storage smaller. Reports can become stale as files chang
 The usual command without `--duplicates` remains metadata-only. Add `--no-open`
 to generate either report without automatically opening the browser.
 
-## Ways To Save Space
+### Ways to save space
 
 Every scan adds a read-only **Ways to save space** section built from names,
 locations, sizes, dates and attributes (no file contents):
@@ -137,13 +187,13 @@ its files exist in the extracted folder with the same size, and compresses three
 estimate savings. NTFS compression is usually weaker than the zlib used for samples,
 so estimates are an upper bound.
 
-## Privacy
+### Privacy of the Python version
 
 The scanner processes metadata and, when requested, file contents locally. It
 writes paths, names, sizes, modification dates, duplicate groups and space-saving
-findings (not file contents) to
-`disk-data.js` next to the page. Each run replaces that report. That file is in
-`.gitignore`, but this does not protect it from cloud sync, shared folders, or
+findings (not file contents) into the saved map, such as `disk-map-C.html`. Each run
+replaces that drive's map. These files are in
+`.gitignore`, but this does not protect them from cloud sync, shared folders, or
 manual sharing. Keep the tool and report in a private, nonsynced folder.
 
 The viewer downloads D3 from a third-party CDN. That request reveals connection
@@ -151,13 +201,22 @@ metadata such as your IP address, and downloaded JavaScript can access the repor
 in the page. For sensitive inventories, use a reviewed local copy of D3 before
 opening the viewer. `--no-open` avoids automatically loading the viewer/CDN.
 
+### Tests
+
+Run `python -m unittest discover -s tests -v`. Tests use temporary synthetic files,
+not a drive scan.
+
+## Project status
+
+This is a small hobby project, and it does what it set out to do. No new features are planned, and replies may be slow.
+Bug reports and pull requests are still welcome. For security problems, see [SECURITY.md](SECURITY.md).
+
 ## Notes
 
 - Junctions and symlinks are skipped so nothing is counted twice.
 - Online-only OneDrive files aren't counted, because they don't take up space on the disk.
-- The page loads [d3](https://d3js.org) from a CDN, so it needs an internet connection.
+- The app in [`csharp/`](csharp) was first written by [Rob Chambers](https://github.com/robch).
 
-## Tests
+## License
 
-Run `python -m unittest discover -s tests -v`. Tests use temporary synthetic files,
-not a drive scan.
+[MIT](LICENSE). The libraries inside the exe have their own licenses, listed in `LICENSES.txt` with each release.

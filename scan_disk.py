@@ -1,7 +1,10 @@
-"""Scan a drive and write disk-data.js, then open disk-usage.html to explore it.
+"""Scan a drive and open an interactive map of what is using the space.
 
-Usage:  python scan_disk.py [DRIVE] [OUT_DIR] [--duplicates] [--inspect]
-    e.g. python scan_disk.py D: --duplicates --inspect
+Usage:  python scan_disk.py [DRIVE] [--out FOLDER] [--no-open] [--duplicates] [--inspect]
+        e.g. python scan_disk.py D: --duplicates --inspect
+
+Writes one self-contained page, disk-map-<letter>.html, next to this script
+(or next to DiskSpaceMap.exe when built with PyInstaller) and opens it.
 """
 import argparse
 import heapq
@@ -11,7 +14,9 @@ import os
 import pathlib
 import shutil
 import sys
+import tempfile
 import time
+import traceback
 import webbrowser
 
 from duplicates import DuplicateFinder
@@ -25,6 +30,8 @@ LINK_TAGS = {0xA0000003, 0xA000000C}  # junctions and symlinks: following them d
 
 KEEP = 25 * 1024**2  # folders/files smaller than this fold into "(smaller items)"
 TOP_FILES = 300
+TEMPLATE = "disk-usage.html"
+DATA_TAG = '<script src="disk-data.js"></script>'  # replaced by the scan results
 
 stats = dict(files=0, dirs=0, cloud_files=0, cloud_bytes=0, links_skipped=0, bytes=0)
 denied = []
@@ -146,67 +153,33 @@ def minimum_megabytes(value):
 
 
 def parse_args(argv=None):
-    here = os.path.dirname(os.path.abspath(__file__))
-    parser = argparse.ArgumentParser(description="Read-only Windows disk map and optional duplicate report")
-    parser.add_argument("drive", nargs="?", default=os.environ.get("SystemDrive", "C:"))
-    parser.add_argument("out_dir", nargs="?", default=here)
+    here = os.path.dirname(sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__))
+    parser = argparse.ArgumentParser(description="Scan a drive and open a map of what is using the space.")
+    parser.add_argument("drive", nargs="?", help="drive to scan, e.g. D: (default: the Windows drive)")
+    parser.add_argument("--out", default=here, help="folder to save the map in (default: next to this program)")
     parser.add_argument("--duplicates", action="store_true", help="Read candidate contents to find identical files")
     parser.add_argument("--dupe-min-mb", type=minimum_megabytes, default=1.0,
                         help="Minimum duplicate size in MiB (default: 1; 0 includes all nonempty files)")
     parser.add_argument("--inspect", action="store_true",
                         help="Read zip directories and small samples to verify extracted archives and estimate compression")
-    parser.add_argument("--no-open", action="store_true", help="Write the report without opening the browser")
+    parser.add_argument("--no-open", action="store_true", help="don't open the map in a browser")
     args = parser.parse_args(argv)
-    drive = args.drive.rstrip("\\/").rstrip(":")
-    if len(drive) != 1 or drive.upper() not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
-        parser.error("drive must be a drive letter such as C: or D:")
-    args.drive = drive.upper() + ":"
-    if not os.path.isdir(args.out_dir):
+    if not os.path.isdir(args.out):
         parser.error("output directory must already exist")
     return args
 
 
-def write_report(data, out_dir, open_page):
-    out = os.path.join(out_dir, "disk-data.js")
-    with open(out, "w", encoding="utf-8") as handle:
-        handle.write("window.DISK_DATA = ")
-        json.dump(data, handle, separators=(",", ":"))
-        handle.write(";\n")
-    print(f"Done in {data['seconds']}s: {stats['files']:,} files, "
-          f"{stats['bytes'] / 1024**3:.1f} GB readable, {len(denied):,} folders denied -> {out}", flush=True)
-    if data["duplicates"] is not None:
-        result = data["duplicates"]
-        print(f"Duplicates: {len(result['groups']):,} groups, "
-              f"{result['potential_savings'] / 1024**3:.2f} GiB potential extra space; "
-              f"{result['skipped_files']:,} changed/unreadable files skipped", flush=True)
-    page = os.path.join(out_dir, "disk-usage.html")
-    if open_page and os.path.exists(page):
-        webbrowser.open(pathlib.Path(page).as_uri())
-
-
-def main():
-    sys.setrecursionlimit(20000)
-    # Progress lines include paths that a legacy console code page may not be able to encode.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
-    args = parse_args()
-    drive = args.drive
-    finder = DuplicateFinder(int(args.dupe_min_mb * 1024**2)) if args.duplicates else None
-    insights = Insights()
-    started = time.time()
-    print(f"Scanning {drive}\\ ...", flush=True)
-    root = scan("\\\\?\\" + drive + "\\", drive, finder, insights)
+def summarise(root, drive, started, finder, insights, inspect):
     usage = shutil.disk_usage(drive + "\\")
     duplicate_data = None
     if finder is not None:
         print("Checking duplicate candidates (read-only; Ctrl+C to cancel) ...", flush=True)
         duplicate_data = finder.finish()
-    if args.inspect:
+    if inspect:
         print("Inspecting zip directories and compression samples (read-only) ...", flush=True)
-    insight_data = insights.finish(args.inspect)
+    insight_data = insights.finish(inspect)
 
-    # Space Windows reports as used but we could not see (no admin rights:
+    # Space Windows reports as used that we could not see (no admin rights:
     # restore points, other users' folders, system metadata). Hard links in
     # C:\Windows can push the scanned total above "used", hence the guard.
     hidden = usage.used - root["s"]
@@ -216,7 +189,7 @@ def main():
         root["c"].sort(key=lambda k: k["s"], reverse=True)
         root["s"] += hidden
 
-    data = {
+    return {
         "drive": drive,
         "scanned_at": time.strftime("%Y-%m-%d %H:%M"),
         "seconds": round(time.time() - started),
@@ -232,8 +205,79 @@ def main():
         "duplicates": duplicate_data,
         "insights": insight_data,
     }
-    write_report(data, args.out_dir, not args.no_open)
+
+
+def write_page(data, template, out_dir):
+    with open(template, encoding="utf-8") as f:
+        page = f.read()
+    if DATA_TAG not in page:
+        raise RuntimeError(f"{template} is missing the {DATA_TAG} placeholder")
+    # "<" is escaped so no file name can close the <script> tag early.
+    payload = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+    page = page.replace(DATA_TAG, "<script>window.DISK_DATA = " + payload + ";</script>", 1)
+    name = f"disk-map-{data['drive'].rstrip(':')}.html"
+    try:
+        out = os.path.join(out_dir, name)
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(page)
+    except OSError:  # e.g. the exe sits in a read-only folder
+        out = os.path.join(tempfile.gettempdir(), name)
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(page)
+    return out
+
+
+def main(ask_for_drive=False):
+    sys.setrecursionlimit(20000)
+    # Progress lines include paths that a legacy console code page may not be able to encode.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+    # PyInstaller unpacks TEMPLATE into _MEIPASS.
+    bundle = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    system_drive = os.environ.get("SystemDrive", "C:")
+    args = parse_args()
+
+    drive = args.drive
+    if drive is None and ask_for_drive:
+        drive = input(f"Drive to scan (press Enter for {system_drive}): ")
+    drive = (drive or "").strip().rstrip("\\/").upper() or system_drive
+    if not drive.endswith(":"):
+        drive += ":"
+    if not os.path.isdir(drive + "\\"):
+        print(f"Can't find drive {drive}")
+        return 1
+
+    finder = DuplicateFinder(int(args.dupe_min_mb * 1024**2)) if args.duplicates else None
+    insights = Insights()
+    started = time.time()
+    print(f"Scanning {drive}\\ - this usually takes a minute or two...", flush=True)
+    root = scan("\\\\?\\" + drive + "\\", drive, finder, insights)
+    data = summarise(root, drive, started, finder, insights, args.inspect)
+    out = write_page(data, os.path.join(bundle, TEMPLATE), args.out)
+    print(f"Done in {data['seconds']}s: {stats['files']:,} files, {data['free'] / 1024**3:.1f} GB free "
+          f"of {data['total'] / 1024**3:.1f} GB.\nSaved the map to {out}", flush=True)
+    if data["duplicates"] is not None:
+        result = data["duplicates"]
+        print(f"Duplicates: {len(result['groups']):,} groups, "
+              f"{result['potential_savings'] / 1024**3:.2f} GiB potential extra space; "
+              f"{result['skipped_files']:,} changed/unreadable files skipped", flush=True)
+    if not args.no_open:
+        print("Opening it in your browser...")
+        webbrowser.open(pathlib.Path(out).as_uri())
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    # A double-clicked exe runs in its own console window: ask which drive to
+    # scan, and keep the window open at the end so the summary can be read.
+    double_clicked = (getattr(sys, "frozen", False) and len(sys.argv) == 1
+                      and sys.stdin is not None and sys.stdin.isatty())
+    try:
+        code = main(double_clicked)
+    except Exception:
+        traceback.print_exc()
+        code = 1
+    if double_clicked:
+        input("\nPress Enter to close...")
+    sys.exit(code)

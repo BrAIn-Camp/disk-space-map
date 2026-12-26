@@ -143,7 +143,7 @@ class DuplicateTests(unittest.TestCase):
             return real_scan(actual_path, name, finder, insights)
 
         with contextlib.ExitStack() as stack:
-            stack.enter_context(patch.object(sys, "argv", ["scan_disk.py", "C:", str(self.root),
+            stack.enter_context(patch.object(sys, "argv", ["scan_disk.py", "C:", "--out", str(self.root),
                                                            "--no-open", *options]))
             stack.enter_context(patch.object(scan_disk, "scan", side_effect=scan_fixture))
             stack.enter_context(patch.object(scan_disk.shutil, "disk_usage", return_value=usage))
@@ -153,10 +153,10 @@ class DuplicateTests(unittest.TestCase):
             stack.enter_context(patch.object(scan_disk, "denied", []))
             browser = stack.enter_context(patch.object(scan_disk.webbrowser, "open"))
             stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
-            scan_disk.main()
+            self.assertEqual(scan_disk.main(), 0)
             browser.assert_not_called()
-        report = (self.root / "disk-data.js").read_text(encoding="utf-8")
-        return json.loads(report[len("window.DISK_DATA = "):].rstrip(";\n"))
+        page = (self.root / "disk-map-C.html").read_text(encoding="utf-8")
+        return json.loads(page.split("<script>window.DISK_DATA = ", 1)[1].split(";</script>", 1)[0])
 
     def test_scanner_writes_duplicate_report_without_opening_browser(self):
         data = self.run_report("--duplicates", "--dupe-min-mb", "0")
@@ -171,8 +171,8 @@ class DuplicateTests(unittest.TestCase):
                 patch("builtins.open", wraps=open) as opened:
             data = self.run_report()
         self.assertIsNone(data["duplicates"])
-        written = [call for call in opened.call_args_list if "disk-data.js" not in str(call.args[0])]
-        self.assertEqual(written, [])
+        names = {Path(call.args[0]).name for call in opened.call_args_list}
+        self.assertEqual(names, {"disk-usage.html", "disk-map-C.html"})
 
     def test_invalid_cutoffs_are_rejected(self):
         for value in ("-1", "nan", "inf", "1e308", "no"):

@@ -256,7 +256,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 <div class="wrap">
   <div id="missing" class="card">
     <h1>No scan data yet</h1>
-    <p class="sub">Run <code>python scan_disk.py</code> in this folder, then reload this page.</p>
+    <p class="sub">This page is the template. Run <code>DiskSpaceMap.exe</code> or <code>python scan_disk.py</code>
+      to scan a drive; it saves your map as <code>disk-map-C.html</code> and opens it.</p>
   </div>
 
   <div id="app">
@@ -1256,7 +1257,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
     notes.push(nf.format(D.stats.cloud_files) + ' online-only cloud files (' + fmt(D.stats.cloud_bytes) +
       ', e.g. OneDrive "Files On-Demand") were left out because they are not stored on this disk.');
   }
-  notes.push('To refresh, run python scan_disk.py ' + D.drive + ' in this folder and reload the page.');
+  notes.push('To refresh, run DiskSpaceMap.exe (or python scan_disk.py ' + D.drive + ') again; it saves a new copy of this page.');
   if (D.duplicates) notes.push('Potential duplicate space uses logical file sizes, not guaranteed reclaimable storage. Identical system or application files may still be required.');
   if (D.insights) notes.push('Ways to save space are suggestions from file names, locations, sizes and dates' +
     (D.insights.inspected ? ', plus zip directories and small content samples' : '') + '. Some sync and backup tools reset last-modified dates.');
