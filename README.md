@@ -1,13 +1,21 @@
-# Disk Space Map
+<h1 align="center"><img src="docs/logo.png" width="96" alt=""><br>Disk Space Map</h1>
 
-<img src="logo.png" width="96" align="right" alt="">
+<p align="center">See what's filling up your Windows PC.</p>
 
-See what is filling up your Windows drive. A quick scan, then a clickable map
-in your browser, a bit like WinDirStat.
+<p align="center">
+  <a href="https://github.com/BrAIn-Camp/disk-space-map/releases/latest/download/DiskSpaceMap.exe"><img src="docs/download-button.png" width="380" alt="Download for Windows"></a>
+</p>
 
-[![Build and test](https://github.com/BrAIn-Camp/disk-space-map/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/BrAIn-Camp/disk-space-map/actions/workflows/build.yml)
+1. **Click the button above.** The download starts right away.
+2. **Open the downloaded file**, `DiskSpaceMap.exe`. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+3. **Type `C:`** in the page that opens, and press Enter.
+
+Windows and some browsers warn about apps they haven't seen much before, and this is a small project that isn't
+code-signed. If your browser holds the download back, choose to keep it.
 
 ![A drive shown as colored blocks, with the largest folders listed beside it](docs/screenshot.png)
+
+## What it does
 
 - **Treemap**: bigger block = more space. Click a block to zoom in, Backspace or **Up** to go back.
 - **Largest files**: your 100 biggest files.
@@ -16,15 +24,9 @@ in your browser, a bit like WinDirStat.
 - **Right-click** anything to show it in Explorer, open a terminal there, or copy its path.
 - **Snapshots**: save a scan and open it again later.
 
-## Download and run
+## Tips
 
-1. Download **DiskSpaceMap.exe** from the [latest release](https://github.com/BrAIn-Camp/disk-space-map/releases/latest).
-   There's nothing to install.
-2. Double-click it. It opens in your browser.
-3. Type a drive or folder, such as `C:` or `D:\Photos`, and press Enter.
-
-Windows may say **"Windows protected your PC"** because the exe isn't code-signed.
-Click **More info**, then **Run anyway**. If you'd rather not, build it yourself or use Python instead (below).
+**To scan just one folder**, type its path instead of `C:`, such as `D:\Photos`.
 
 **To scan with one click**, make a shortcut to the exe and add the drive after its path in the shortcut's
 **Target** box, for example `C:\Tools\DiskSpaceMap.exe C:\`. Then pin the shortcut to your taskbar.
@@ -33,7 +35,7 @@ Click **More info**, then **Run anyway**. If you'd rather not, build it yourself
 running in the background, which keeps your scans until you stop it or restart the computer.
 
 **To update**, run `DiskSpaceMap.exe stop`, then replace the exe with the
-[latest one](https://github.com/BrAIn-Camp/disk-space-map/releases/latest). The app never checks for updates by itself;
+[latest one](https://github.com/BrAIn-Camp/disk-space-map/releases/latest/download/DiskSpaceMap.exe). The app never checks for updates by itself;
 its version is at the bottom of the page.
 
 **For a more complete scan**, stop it, then right-click the exe and choose **Run as administrator**. Without that,
@@ -51,6 +53,8 @@ Snapshots and previews of iPhone (HEIC) photos are kept in `%LOCALAPPDATA%\DiskS
 folder and file names, so think before sharing one.
 
 ## Build it yourself
+
+[![Build and test](https://github.com/BrAIn-Camp/disk-space-map/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/BrAIn-Camp/disk-space-map/actions/workflows/build.yml)
 
 Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
@@ -86,7 +90,7 @@ in `.gitignore`. Its last exe is in [v1.0.0](https://github.com/BrAIn-Camp/disk-
 ## Project status
 
 This is a small hobby project, and it does what it set out to do. No new features are planned, and replies may be slow.
-Bug reports and pull requests are still welcome. For security problems, see [SECURITY.md](SECURITY.md).
+Bug reports and pull requests are still welcome. For security problems, see [SECURITY.md](.github/SECURITY.md).
 
 ## Notes
 
