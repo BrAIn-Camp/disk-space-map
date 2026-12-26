@@ -3,8 +3,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="app.ico" />
     <EmbeddedResource Include="wwwroot/index.html" />
     <EmbeddedResource Include="wwwroot/preview.html" />
     <EmbeddedResource Include="wwwroot/viewer.js" />
