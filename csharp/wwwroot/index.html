@@ -54,6 +54,9 @@ h2 { font-size: 15px; margin: 0 0 12px; font-weight: 650; }
 
 /* headline */
 .head { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand h1 { font-size: 26px; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 2px; }
+#logo { width: 60px; height: 60px; flex: none; }
 .stats { display: flex; gap: 28px; flex-wrap: wrap; }
 .stat .v { font-size: 26px; font-weight: 650; line-height: 1.1; }
 .stat .l { color: var(--ink-2); font-size: 12px; }
@@ -150,7 +153,16 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 #tip .p { opacity: .75; word-break: break-all; margin-top: 2px; }
 #tip .x { margin-top: 4px; opacity: .9; }
 
-#missing { display: none; }
+#missing { display: none; padding: 28px 16px 32px; text-align: center; }
+#missing { overflow: hidden; }
+#missing h1 { position: relative; }
+#loader { margin-bottom: 14px; }
+#scan-percent { position: relative; font-size: 44px; font-weight: 650; line-height: 1.15; }
+#scan-path { color: var(--muted); font-size: 12px; margin: 6px auto 0; max-width: 640px; min-height: 1.45em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the map's blocks pop in one after another when a scan has just finished */
+@keyframes reveal { from { opacity: 0; transform: scale(.8); } }
+#map.reveal > * { animation: reveal .38s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: calc(var(--i) * 14ms); }
+@media (prefers-reduced-motion: reduce) { #map.reveal > * { animation: none; } }
 
 #map, .list { user-select: none; -webkit-user-select: none; }
 
@@ -257,16 +269,22 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   </div>
 
   <div id="missing" class="card">
-    <h1>Disk Space Map</h1>
+    <div id="loader"></div>
+    <div class="num" id="scan-percent" hidden></div>
+    <h1 id="scan-title">Disk Space Map</h1>
     <p class="sub" id="scan-message">Starting scan…</p>
-    <p class="sub" id="scan-progress"></p>
+    <p class="sub num" id="scan-progress"></p>
+    <p id="scan-path"></p>
   </div>
 
   <div id="app">
     <div class="head">
-      <div>
-        <h1 id="title">Disk space</h1>
-        <p class="sub" id="subtitle"></p>
+      <div class="brand">
+        <div id="logo"></div>
+        <div>
+          <h1 id="title">Disk Space Map</h1>
+          <p class="sub" id="subtitle"></p>
+        </div>
       </div>
       <div id="status"></div>
     </div>
@@ -325,6 +343,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   <div class="stage" id="pv-stage"></div>
 </div>
 <script src="/viewer.js"></script>
+<script src="/loader.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous"></script>
 <script>
@@ -432,21 +451,51 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
     $('#save-btn').disabled = true;
     $('#rescan-button').disabled = true;
     const fmtProgress = (n) => n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(1) + ' GB' : n >= 1024 ** 2 ? Math.round(n / 1024 ** 2) + ' MB' : n.toLocaleString() + ' bytes';
-    async function refreshStatus() {
-      const s = await (await fetch('/api/status' + q)).json();
-      $('#scan-message').textContent = s.state === 'error' ? 'Scan failed: ' + s.error : s.state === 'scanning' ? 'Scanning\u2026 ' + s.currentPath : s.state === 'cancelled' ? 'Scan cancelled.' : s.state === 'complete' ? 'Scan complete. Loading map\u2026' : 'Type a folder or drive to scan.';
-      $('#scan-progress').textContent = s.state === 'scanning' ? s.directories.toLocaleString() + ' folders \u00b7 ' + s.files.toLocaleString() + ' files \u00b7 ' + fmtProgress(s.bytes) + ' scanned' : '';
-      $('#cancel-button').style.display = s.state === 'scanning' ? 'inline-block' : '';
+    const loader = window.DsmLoader.create($('#loader'));
+    let best = 0, timer = 0;
+    function showStatus(s) {
+      const scanning = s.state === 'scanning';
+      // Whole drives have a known size to count towards. It's an estimate, so never go backwards or claim 100% early.
+      if (scanning && s.expectedBytes) best = Math.max(best, Math.min(.99, s.bytes / s.expectedBytes));
+      const known = scanning && !!s.expectedBytes;
+      if (s.state === 'complete' && best) best = 1;
+      $('#scan-percent').hidden = !known && best < 1;
+      $('#scan-percent').textContent = Math.floor(best * 100) + '%';
+      $('#scan-title').textContent = scanning ? 'Scanning ' + s.root : s.root || 'Disk Space Map';
+      $('#scan-message').textContent = s.state === 'error' ? 'Scan failed: ' + s.error : scanning ? '' : s.state === 'cancelled' ? 'Scan cancelled.' : s.state === 'complete' ? 'Scan complete. Loading map\u2026' : 'Type a folder or drive to scan.';
+      $('#scan-progress').textContent = scanning ? s.directories.toLocaleString() + ' folders \u00b7 ' + s.files.toLocaleString() + ' files \u00b7 ' + fmtProgress(s.bytes) + ' scanned' : '';
+      $('#scan-path').textContent = scanning ? s.currentPath : '';
+      $('#cancel-button').style.display = scanning ? 'inline-block' : '';
+      document.title = scanning ? (known ? Math.floor(best * 100) + '% - ' : 'Scanning ') + s.root : 'Disk Space Map';
+      if (scanning) { loader.progress(known ? best : null); return; }
+      clearInterval(timer);
+      if (s.state === 'error' || s.state === 'cancelled') loader.halt();
       if (s.state === 'complete') {
-        if (response.ok) location.reload(); // the data wasn't ready when this page loaded
-        else $('#scan-message').textContent = 'The scan finished, but the map could not be loaded (HTTP ' + response.status + ').';
+        if (!response.ok) { // a missing scan is 204, which is ok: the data wasn't ready when this page loaded
+          loader.halt();
+          $('#scan-message').textContent = 'The scan finished, but the map could not be loaded (HTTP ' + response.status + ').';
+          return;
+        }
+        loader.finish(() => {
+          try { sessionStorage.setItem('dsm.reveal', SID); } catch (e) { /* only the entrance animation is lost */ }
+          location.reload();
+        });
       }
     }
-    const initial = await (await fetch('/api/status' + q)).json();
+    const readStatus = async () => (await fetch('/api/status' + q)).json();
+    const initial = await readStatus();
     if (initial.root) showStatic(initial.root);
     else { box.classList.add('editing'); input.focus(); }
-    refreshStatus();
-    setInterval(refreshStatus, 1000);
+    if (initial.state === 'scanning') {
+      let busy = false;
+      timer = setInterval(async () => {
+        if (busy) return;
+        busy = true;
+        try { showStatus(await readStatus()); } catch (e) { $('#scan-message').textContent = 'Could not reach the server.'; }
+        busy = false;
+      }, 250);
+    }
+    showStatus(initial);
     return;
   }
   $('#missing').style.display = 'none';
@@ -494,6 +543,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   /* ---------- headline ---------- */
   const low = D.free / D.total < 0.1;
   document.title = 'Disk Space Map - ' + ROOT;
+  window.DsmLoader.create($('#logo'), true);
   $('#subtitle').textContent = 'Scanned ' + D.scanned_at + ' in ' + D.seconds + 's';
   const stats = [
     [fmt(D.free), 'free (' + pct(D.free, D.total) + ')'],
@@ -679,6 +729,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
         map.append(tile);
       }
     }
+    [...map.children].forEach((tile, i) => tile.style.setProperty('--i', Math.min(i, 60))); // order for the entrance animation
   }
 
   function renderList() {
@@ -1068,6 +1119,13 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
   notes.push('Used / free / total are for the whole ' + D.drive + ' drive; the map shows only ' + ROOT + '. Use the box at the top to scan somewhere else.');
   for (const n of notes) $('#notes').append(el('li', null, n));
 
+  try {
+    if (SID && sessionStorage.getItem('dsm.reveal') === SID) {
+      sessionStorage.removeItem('dsm.reveal');
+      $('#map').classList.add('reveal');
+      setTimeout(() => $('#map').classList.remove('reveal'), 1500);
+    }
+  } catch (e) { /* storage unavailable: the map just appears */ }
   render();
 })();
 </script>
